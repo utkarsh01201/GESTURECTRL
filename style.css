@@ -1,0 +1,406 @@
+/* =====================================================
+   GESTURE SHAPE CONTROLLER — style.css
+   Aesthetic: Cyberpunk HUD / Neural Interface
+   ===================================================== */
+
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+/* ── CSS Variables ── */
+:root {
+  --bg:          #050810;
+  --bg-panel:    #0a0f1e;
+  --bg-panel2:   #0d1424;
+  --border:      #1a2540;
+  --border-glow: #0ff3;
+
+  --cyan:        #00e5ff;
+  --cyan-dim:    #00e5ff55;
+  --cyan-glow:   #00e5ff22;
+  --green:       #00ff9d;
+  --green-dim:   #00ff9d44;
+  --amber:       #ffb800;
+  --amber-dim:   #ffb80044;
+  --red:         #ff3060;
+
+  --text:        #c8d8f0;
+  --text-dim:    #5a7090;
+  --text-bright: #e8f4ff;
+
+  --font-hud:    'Share Tech Mono', monospace;
+  --font-title:  'Orbitron', sans-serif;
+
+  --radius:      4px;
+  --transition:  0.2s ease;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-hud);
+  font-size: 13px;
+  position: relative;
+}
+
+/* ── Grid background ── */
+.grid-bg {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ── Scanline overlay ── */
+.scanline {
+  position: fixed; inset: 0; z-index: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,0,0,.08) 3px,
+    rgba(0,0,0,.08) 4px
+  );
+  pointer-events: none;
+  animation: scanMove 8s linear infinite;
+}
+@keyframes scanMove {
+  from { background-position: 0 0; }
+  to   { background-position: 0 80px; }
+}
+
+/* ── Header ── */
+.hud-header {
+  position: relative; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px;
+  background: rgba(5,8,16,.9);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.hud-logo {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: .15em;
+  color: var(--text-bright);
+}
+.logo-bracket { color: var(--cyan); }
+.logo-accent  { color: var(--cyan); }
+
+.hud-meta {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; color: var(--text-dim);
+  letter-spacing: .08em;
+}
+.meta-sep { color: var(--border); }
+.meta-item { letter-spacing: .06em; }
+#fps-value { color: var(--green); font-weight: bold; }
+#status-text { color: var(--amber); }
+
+/* ── Main layout ── */
+.app-main {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-columns: 280px 1fr 240px;
+  gap: 12px;
+  padding: 12px;
+  height: calc(100vh - 45px);
+}
+
+/* ── Generic panel ── */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.panel::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--cyan-glow) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.panel-title {
+  font-family: var(--font-title);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  color: var(--text-dim);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(0,0,0,.3);
+}
+
+/* ── Coloured dots ── */
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-green { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s ease-in-out infinite; }
+.dot-cyan  { background: var(--cyan);  box-shadow: 0 0 6px var(--cyan);  animation: pulse 2s ease-in-out infinite .5s; }
+.dot-amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); animation: pulse 2s ease-in-out infinite 1s; }
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: .3; }
+}
+
+/* ─────────────────────────────────────────────────────
+   LEFT PANEL — Camera
+───────────────────────────────────────────────────── */
+.panel-cam { flex-shrink: 0; }
+
+.cam-wrapper {
+  position: relative;
+  flex: 1;
+  background: #000;
+  overflow: hidden;
+}
+
+#webcam-video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* mirror */
+  display: block;
+}
+
+#landmark-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+/* Camera awaiting overlay */
+.cam-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(5,8,16,.85);
+  gap: 10px;
+  transition: opacity .4s;
+}
+.cam-overlay.hidden { opacity: 0; pointer-events: none; }
+.cam-overlay-icon {
+  font-size: 48px; line-height: 1;
+  color: var(--cyan-dim);
+  animation: spinSlow 4s linear infinite;
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.cam-overlay-text {
+  font-size: 11px; letter-spacing: .15em; color: var(--text-dim);
+}
+
+/* Gesture readout */
+.gesture-readout {
+  padding: 10px 12px;
+  background: var(--bg-panel2);
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+.readout-row {
+  display: flex; justify-content: space-between; align-items: center;
+}
+.readout-label {
+  font-size: 10px; letter-spacing: .15em; color: var(--text-dim);
+}
+.readout-value {
+  font-size: 12px; font-weight: bold; color: var(--cyan);
+  letter-spacing: .05em;
+  transition: color .2s;
+}
+
+/* ─────────────────────────────────────────────────────
+   CENTRE PANEL — Shape Canvas
+───────────────────────────────────────────────────── */
+.panel-canvas {
+  position: relative;
+}
+
+#shape-canvas {
+  flex: 1;
+  width: 100%;
+  display: block;
+}
+
+/* Shape type label overlaid bottom-left */
+.shape-hud {
+  position: absolute;
+  bottom: 12px; left: 14px;
+  font-family: var(--font-title);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .25em;
+  color: var(--cyan);
+  opacity: .6;
+  pointer-events: none;
+  text-shadow: 0 0 10px var(--cyan);
+}
+
+/* ─────────────────────────────────────────────────────
+   RIGHT PANEL — Controls
+───────────────────────────────────────────────────── */
+.panel-controls { padding-bottom: 12px; }
+
+/* Command list */
+.cmd-list {
+  list-style: none;
+  padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+.cmd-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px;
+  background: rgba(0,229,255,.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: background var(--transition), border-color var(--transition);
+  cursor: default;
+}
+.cmd-item:hover {
+  background: rgba(0,229,255,.08);
+  border-color: var(--cyan-dim);
+}
+.cmd-item.active {
+  background: rgba(0,229,255,.14) !important;
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 8px var(--cyan-dim);
+}
+
+.cmd-icon { font-size: 20px; flex-shrink: 0; }
+.cmd-desc { display: flex; flex-direction: column; gap: 2px; }
+.cmd-gesture { font-size: 10px; font-family: var(--font-title); letter-spacing: .12em; color: var(--text-bright); }
+.cmd-action  { font-size: 11px; color: var(--text-dim); }
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 12px;
+}
+
+/* Toggles */
+.toggle-group {
+  padding: 8px 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+}
+.toggle-label {
+  font-size: 10px; letter-spacing: .15em; color: var(--text-dim);
+  user-select: none;
+}
+
+/* Toggle switch */
+.toggle-switch { position: relative; width: 36px; height: 18px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: var(--border);
+  border-radius: 18px;
+  cursor: pointer;
+  transition: background .2s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  left: 2px; top: 2px;
+  width: 14px; height: 14px;
+  background: var(--text-dim);
+  border-radius: 50%;
+  transition: transform .2s, background .2s;
+}
+.toggle-switch input:checked + .toggle-slider {
+  background: var(--cyan-dim);
+  box-shadow: 0 0 6px var(--cyan-dim);
+}
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(18px);
+  background: var(--cyan);
+}
+
+/* Color swatch */
+.color-display {
+  padding: 8px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.color-swatch {
+  width: 26px; height: 26px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  transition: background .4s, box-shadow .4s;
+}
+
+/* Info / error banner */
+.info-banner {
+  margin: 6px 12px 0;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: rgba(255,48,96,.15);
+  border: 1px solid var(--red);
+  color: var(--red);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .03em;
+}
+
+/* ── Flash animation for gesture change ── */
+@keyframes gestureFlash {
+  0%   { text-shadow: 0 0 0 transparent; color: var(--cyan); }
+  40%  { text-shadow: 0 0 14px var(--cyan); color: #fff; }
+  100% { text-shadow: none; color: var(--cyan); }
+}
+.flash { animation: gestureFlash .4s ease-out; }
+
+/* ── Shape canvas container corner decorations ── */
+.panel-canvas::after {
+  content: '';
+  position: absolute;
+  inset: 28px 0 0 0;
+  border: 1px solid transparent;
+  border-image: linear-gradient(
+    135deg,
+    var(--cyan-dim) 0%,
+    transparent 40%,
+    transparent 60%,
+    var(--cyan-dim) 100%
+  ) 1;
+  pointer-events: none;
+}
+
+/* ── Scrollbar (controls panel may scroll) ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--cyan-dim); }
+
+/* ── Responsive fallback ── */
+@media (max-width: 900px) {
+  .app-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    overflow-y: auto;
+    height: auto;
+  }
+  .panel-cam { height: 300px; }
+  .panel-canvas { height: 350px; }
+  body, html { overflow: auto; }
+}

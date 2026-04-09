@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gesture Shape Controller</title>
+  <link rel="stylesheet" href="/style.css" />
+
+  <!-- MediaPipe Hands via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- ── Ambient background grid ── -->
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <!-- ── Top header bar ── -->
+  <header class="hud-header">
+    <div class="hud-logo">
+      <span class="logo-bracket">[</span>
+      GESTURE<span class="logo-accent">CTRL</span>
+      <span class="logo-bracket">]</span>
+    </div>
+    <div class="hud-meta">
+      <span class="meta-item" id="fps-counter">FPS&nbsp;<span id="fps-value">--</span></span>
+      <span class="meta-sep">|</span>
+      <span class="meta-item" id="status-text">INITIALIZING</span>
+      <span class="meta-sep">|</span>
+      <span class="meta-item">v1.0.0</span>
+    </div>
+  </header>
+
+  <!-- ── Main layout ── -->
+  <main class="app-main">
+
+    <!-- LEFT: webcam + landmark overlay -->
+    <section class="panel panel-cam" aria-label="Camera Feed">
+      <div class="panel-title">
+        <span class="dot dot-green"></span> NEURAL INPUT
+      </div>
+
+      <div class="cam-wrapper">
+        <!-- Hidden video element used by MediaPipe -->
+        <video id="webcam-video" playsinline autoplay muted></video>
+        <!-- Landmark canvas overlaid on the video -->
+        <canvas id="landmark-canvas"></canvas>
+        <!-- Overlay badge when camera not ready -->
+        <div class="cam-overlay" id="cam-overlay">
+          <div class="cam-overlay-icon">⌖</div>
+          <div class="cam-overlay-text">Awaiting camera…</div>
+        </div>
+      </div>
+
+      <!-- Gesture readout beneath camera -->
+      <div class="gesture-readout">
+        <div class="readout-row">
+          <span class="readout-label">GESTURE</span>
+          <span class="readout-value" id="gesture-name">—</span>
+        </div>
+        <div class="readout-row">
+          <span class="readout-label">ACTION</span>
+          <span class="readout-value" id="action-name">—</span>
+        </div>
+        <div class="readout-row">
+          <span class="readout-label">FINGERS</span>
+          <span class="readout-value" id="finger-count">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTRE: shape canvas -->
+    <section class="panel panel-canvas" aria-label="Shape Canvas">
+      <div class="panel-title">
+        <span class="dot dot-cyan"></span> HOLOGRAPHIC SURFACE
+      </div>
+      <canvas id="shape-canvas"></canvas>
+
+      <!-- Shape info overlaid on canvas -->
+      <div class="shape-hud">
+        <span id="shape-type-label">CIRCLE</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: controls / instructions -->
+    <section class="panel panel-controls" aria-label="Controls">
+      <div class="panel-title">
+        <span class="dot dot-amber"></span> COMMAND TABLE
+      </div>
+
+      <ul class="cmd-list">
+        <li class="cmd-item">
+          <span class="cmd-icon">☝</span>
+          <div class="cmd-desc">
+            <span class="cmd-gesture">ONE FINGER</span>
+            <span class="cmd-action">Move shape</span>
+          </div>
+        </li>
+        <li class="cmd-item">
+          <span class="cmd-icon">✌</span>
+          <div class="cmd-desc">
+            <span class="cmd-gesture">TWO FINGERS</span>
+            <span class="cmd-action">Change shape</span>
+          </div>
+        </li>
+        <li class="cmd-item">
+          <span class="cmd-icon">🤚</span>
+          <div class="cmd-desc">
+            <span class="cmd-gesture">OPEN PALM</span>
+            <span class="cmd-action">Reset position</span>
+          </div>
+        </li>
+        <li class="cmd-item">
+          <span class="cmd-icon">👍</span>
+          <div class="cmd-desc">
+            <span class="cmd-gesture">THUMB UP</span>
+            <span class="cmd-action">Increase size</span>
+          </div>
+        </li>
+        <li class="cmd-item">
+          <span class="cmd-icon">✊</span>
+          <div class="cmd-desc">
+            <span class="cmd-gesture">FIST</span>
+            <span class="cmd-action">Pause movement</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="divider"></div>
+
+      <!-- Toggles -->
+      <div class="toggle-group">
+        <label class="toggle-row" for="toggle-detection">
+          <span class="toggle-label">GESTURE DETECTION</span>
+          <div class="toggle-switch">
+            <input type="checkbox" id="toggle-detection" checked />
+            <span class="toggle-slider"></span>
+          </div>
+        </label>
+
+        <label class="toggle-row" for="toggle-landmarks">
+          <span class="toggle-label">SHOW LANDMARKS</span>
+          <div class="toggle-switch">
+            <input type="checkbox" id="toggle-landmarks" checked />
+            <span class="toggle-slider"></span>
+          </div>
+        </label>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Shape colour swatch -->
+      <div class="color-display">
+        <span class="readout-label">SHAPE COLOR</span>
+        <div class="color-swatch" id="color-swatch"></div>
+      </div>
+
+      <!-- Error / info banner -->
+      <div class="info-banner" id="info-banner" style="display:none;"></div>
+    </section>
+
+  </main>
+
+  <script src="/script.js"></script>
+</body>
+</html>
